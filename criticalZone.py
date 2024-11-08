@@ -1,14 +1,14 @@
-import node
+from node import Node
 
-class CriticalZone(node):
+class CriticalZone(Node):
     def __init__(self, locale: str, id: str, critical_window):
         super().__init__(locale, id)
         self.critical_window = critical_window
 
-    def setCriticalWindow(self, critical_window):
+    def set_critical_window(self, critical_window):
         self.critical_window = critical_window
     
-    def getCriticalWindow(self):
+    def get_critical_window(self):
         return self.critical_window
     
     def __str__(self):

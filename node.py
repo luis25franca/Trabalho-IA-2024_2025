@@ -1,26 +1,24 @@
 from route import Route
 
 class Node:
-    def __init__(self, locale : str, id : str, coordinates : tuple[int, int], routes : dict[Node, Route]):
+    def __init__(self, locale : str, id : str, coordinates : tuple[int, int]):
         self.id = id
         self.locale = locale
         self.coordinates = coordinates
-        self.routes = routes
         
-
     def __str__(self):
         return "node " + self.locale
 
     def __repr__(self):
         return "node " + self.locale
 
-    def setId(self, id):
+    def set_id(self, id):
         self.id = id
 
-    def getId(self):
+    def get_id(self):
         return self.id
 
-    def getName(self):
+    def get_name(self):
         return self.locale
 
     def __eq__(self, other):
