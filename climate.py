@@ -6,3 +6,6 @@ class Climate(Enum):
     ASH_CLOUD = 2  # Helicopteros bloqueados, trucks atrasados
     BLOCKED = 3   #Ninguém passa
 
+
+    
+

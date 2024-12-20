@@ -1,12 +1,13 @@
 from route import Route
 from criticalZone import CriticalZone
 from refillingStation import RefillingStation
-
+from queue import PriorityQueue
 
 class Map:
     def __init__(self):
         self.nodes = {} #id_nodo: nodo
         self.routes = {} #id_nodo : [(rota, destino)] Para cada
+        self.priorityZones = []  #Lista que contém todos os nodos ordenados pela sua prioridade
     
     def create_map(self):
         self.add_CriticalZone("Napoles","A", (9,6), 34)
@@ -33,6 +34,7 @@ class Map:
 
         self.add_CriticalZone("Montesarchio", "L", (20,3), 23) #refill idk
         
+        self.priorityZones.sort(key=lambda n : n.critical_window)
 
         self.add_Route("Corso Porta Borsari 121", 0, 1, 3, "H", "G")
         
@@ -73,10 +75,10 @@ class Map:
         self.add_Route("Via Alessandro Manzoni 85", 0, 1, 7, "I", "K")
 
 
-
     
     def add_CriticalZone(self, locale, id, coordinates, critical_window):
         node = CriticalZone(locale, id,  coordinates, critical_window)
+        self.priorityZones.append(node)
         self.nodes[id] = node
 
     def add_RefillingStation(self, locale, id, coordinates):
@@ -103,13 +105,16 @@ class Map:
     def get_node(self, node_id):
         return self.nodes[node_id]
     
-    def get_route(self,route_id):
-        return self.routes(route_id)
+    def get_route(self,node1_id,node2_id):
+        return self.routes(node1_id,node2_id)
 
-    def xmen_storm(self, route_id, new_weather : int):
-        if(new_weather < 0 )
-        route : Route = self.get_route(route_id)
-        route.set_weather_condition()
+    def change_weather(self, node1_id,node2_id, new_weather : int):
+        if(new_weather < 0 or new_weather > 3):
+            print("Select a valid weather condition.") 
+            return None
+        route = self.get_route(node1_id,node2_id)
+        route.set_weather_condition(new_weather)
+        return 1
         
 
 

@@ -13,6 +13,9 @@ class Vehicle:
         self.goal_node = node
         self.in_transit = 0     #Tempo que demora a percorrer uma certa rota, quando esta a 0 tem que determinar um novo next_node
         self.next_node = None
+        self.stack = []
+        self.stack.append(node)
+        self.active = True
 
 
     def set_autonomy(self, autonomy: float):
@@ -72,7 +75,12 @@ class Vehicle:
     def arrive(self):
         self.node = self.next_node
         self.next_node = None
-        
+        self.stack.append(self.node)
+    
+    def already_visited(self, node):
+        if node in self.stack:
+            return True
+        else :return False
 #n sei se isto vai ser verificado aqui
     def refill(self):
         self.fuel = self.max_fuel
@@ -89,6 +97,10 @@ class Vehicle:
         return (f"ID: {self.id}, Autonomy: {self.autonomy}, Capacity: {self.capacity}, Load: {self.load}, "
                 f"Max Fuel: {self.max_fuel}, Fuel: {self.fuel}, Velocity: {self.velocity}, Food: {self.food}, "
                 f"Node: {self.node}, Goal Node: {self.goal_node}, In Transit: {self.in_transit}, Next Node: {self.next_node}")
+    
+
+    def gasol_distance(self):
+        return (self.autonomy * self.velocity) / self.fuel
 
 
     
