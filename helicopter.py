@@ -1,5 +1,5 @@
 from vehicle import Vehicle
 
 class Helicopter(Vehicle):
-    def __init__(self, id : str, capacity, load, max_fuel, fuel, velocity, food, node, goal_node):
-        super().__init__(self, id, capacity, load, max_fuel, fuel, velocity, food, node, goal_node)
+    def __init__(self, id : str, autonomy, capacity, load, max_fuel, fuel, velocity, food, node):
+        super().__init__(id, autonomy, capacity, load, max_fuel, fuel, velocity, food, node)

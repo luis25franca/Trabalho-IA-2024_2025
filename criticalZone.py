@@ -1,8 +1,8 @@
 from node import Node
 
 class CriticalZone(Node):
-    def __init__(self, locale: str, id: str, critical_window):
-        super().__init__(locale, id)
+    def __init__(self, locale: str, id: str, coordinates : tuple[int, int] , critical_window):
+        super().__init__(locale, id,coordinates)
         self.critical_window = critical_window
 
     def set_critical_window(self, critical_window):

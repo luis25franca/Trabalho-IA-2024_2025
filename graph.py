@@ -1,3 +1,6 @@
+import math
+from queue import Queue
+
 import networkx as nx
 import matplotlib.pyplot as plt
 from node import Node
@@ -74,6 +77,7 @@ class Graph:
 
         plt.draw()
         plt.show()
+
 
 #para adicionar depois se necessario:
 #get_arc_cost

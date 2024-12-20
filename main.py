@@ -9,6 +9,8 @@ def main():
 
     exit = -1
     while exit != 0:
+        s.get_vehicle_states()
+        
         print("1-Imprimir Grafo")
         print("2-Desenhar Grafo")
         print("3-Imprimir  nodos de Grafo")
@@ -18,8 +20,12 @@ def main():
         print("7-A*")
         print("8-Greedy")
         print("0-Sair")
-
+        
         exit = int(input("Introduza a sua opcão -> "))
+        
+        if exit == 1:
+            s.update_state()
+            '''
         if exit == 0:
             print("Saindo...")
         elif exit == 1:
@@ -56,6 +62,7 @@ def main():
         else:
             print("Input inválido :(")
             l = input("prima enter para continuar")
+            '''
 
 
 if __name__ == "__main__":

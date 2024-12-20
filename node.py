@@ -1,4 +1,4 @@
-from route import Route
+
 
 class Node:
     def __init__(self, locale : str, id : str, coordinates : tuple[int, int]):

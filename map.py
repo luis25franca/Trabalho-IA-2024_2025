@@ -6,7 +6,7 @@ from refillingStation import RefillingStation
 class Map:
     def __init__(self):
         self.nodes = {} #id_nodo: nodo
-        self.Routes = {} #id_nodo : [(rota, destino)] Para cada
+        self.routes = {} #id_nodo : [(rota, destino)] Para cada
     
     def create_map(self):
         self.add_CriticalZone("Napoles","A", (9,6), 34)
@@ -34,66 +34,85 @@ class Map:
         self.add_CriticalZone("Montesarchio", "L", (20,3), 23) #refill idk
         
 
-        self.add_Route("Corso Porta Borsari 121", 0, 1, 100, "H", "G")
+        self.add_Route("Corso Porta Borsari 121", 0, 1, 3, "H", "G")
         
-        self.add_Route("Vico Giganti 143", 1, 0, 200, "H", "F")
+        self.add_Route("Vico Giganti 143", 1, 0, 4, "H", "F")
 
-        self.add_Route("Via Nolana 61", 0, 0, 300, "G", "E")
+        self.add_Route("Via Nolana 61", 0, 0, 7, "G", "E")
 
-        self.add_Route("Piazza della Repubblica 41", 0, 1, 500, "G", "I")
+        self.add_Route("Piazza della Repubblica 41", 0, 1, 10, "G", "I")
 
-        self.add_Route("Via Nuova Agnano 114", 1, 0, 100, "G", "F")
+        self.add_Route("Via Nuova Agnano 114", 1, 0, 2, "G", "F")
         
-        self.add_Route("Vico Giganti 48", 1, 1, 150, "F", "A")
+        self.add_Route("Vico Giovanna 48", 1, 1, 4, "F", "A")
 
-        self.add_Route("Via Matteo Schilizzi 71", 1, 0, 200, "F", "D")
+        self.add_Route("Via Matteo Schilizzi 71", 1, 0, 5, "F", "D")
         
-        self.add_Route("Via San Domenico 110", 1, 0, 200, "A", "D")
+        self.add_Route("Via San Domenico 110", 1, 0, 4, "A", "D")
         
-        self.add_Route("Corso Porta Borsari 77", 2, 2, 300, "A", "C")
+        self.add_Route("Corso Porta Borsari 77", 2, 2, 5, "A", "C")
 
-        self.add_Route("Corso Vittorio Emanuele 136", 1, 2, 200, "A", "E")
+        self.add_Route("Corso Vittorio Emanuele 136", 1, 2, 4, "A", "E")
 
-        self.add_Route("Via Foria 10", 1, 1, 100, "D", "C")
+        self.add_Route("Via Foria 10", 1, 1, 2, "D", "C")
 
-        self.add_Route("Via Piave 37", 1, 0, 250, "C", "L")
+        self.add_Route("Via Piave 37", 1, 0, 10, "C", "L")
 
-        self.add_Route("Via Nicola Mignogna 127", 2, 0, 200, "L", "J")
+        self.add_Route("Via Nicola Mignogna 127", 2, 0, 6, "L", "J")
         
-        self.add_Route("Via Bologna 134", 1, 0, 150, "J", "E")
+        self.add_Route("Via Bologna 134", 1, 0, 3, "J", "E")
         
-        self.add_Route("Via Santa Lucia 128", 2, 0, 300, "J", "K")
+        self.add_Route("Via Santa Lucia 128", 2, 0, 3, "J", "K")
         
-        self.add_Route("Strada Statale 147", 2, 2, 200, "E", "B")
+        self.add_Route("Strada Statale 147", 2, 2, 4, "E", "B")
         
-        self.add_Route("Via delle Viole 137", 1, 1, 100, "B", "I")
+        self.add_Route("Via delle Viole 137", 1, 1, 1, "B", "I")
         
-        self.add_Route("Via Venezia 71", 1, 0, 200, "B", "K")
+        self.add_Route("Via Venezia 71", 1, 0, 6, "B", "K")
                
-        self.add_Route("Via Alessandro Manzoni 85", 0, 1, 250, "I", "K")
+        self.add_Route("Via Alessandro Manzoni 85", 0, 1, 7, "I", "K")
 
 
 
     
-    def add_CriticalZone(self, id, locale, coordinates, critical_window):
+    def add_CriticalZone(self, locale, id, coordinates, critical_window):
         node = CriticalZone(locale, id,  coordinates, critical_window)
         self.nodes[id] = node
 
-    def add_RefillingStation(self, id, locale, coordinates):
+    def add_RefillingStation(self, locale, id, coordinates):
         node = RefillingStation(locale, id, coordinates)
         self.nodes[id] = node
         
     def add_Route(self, local, terrain, climate, distance, node1, node2):
         route = Route(local, terrain, climate, distance, node1, node2)
+        if node1 not in self.routes:
+            self.routes[node1] = []
         self.routes[node1].append(( route, node2))
+        if node2 not in self.routes:
+            self.routes[node2] = []
         self.routes[node2].append(( route, node1))
         
         
     def get_neighbours(self, node_id):
-        neighbours = [tuple()]
+        neighbours = []  # Initialize as an empty list
         for (route, destination) in self.routes[node_id]:
-            neighbours.append((route,destination))
+            neighbours.append((route, destination))
+        print(neighbours)
         return neighbours
+    
+    def get_node(self, node_id):
+        return self.nodes[node_id]
+    
+    def get_route(self,route_id):
+        return self.routes(route_id)
+
+    def xmen_storm(self, route_id, new_weather : int):
+        if(new_weather < 0 )
+        route : Route = self.get_route(route_id)
+        route.set_weather_condition()
+        
+
+
 
 
 

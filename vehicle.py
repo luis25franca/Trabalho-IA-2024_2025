@@ -1,6 +1,6 @@
 class Vehicle:
 
-    def __init__(self, id: str, autonomy: float, capacity: float, load: float, max_fuel: float, fuel: float, velocity: float, food: float, node: str, goal_node: str):
+    def __init__(self, id: str, autonomy: float, capacity: float, load: float, max_fuel: float, fuel: float, velocity: float, food: float, node: str):
         self.id = id
         self.autonomy = autonomy
         self.capacity = capacity
@@ -10,7 +10,7 @@ class Vehicle:
         self.velocity = velocity
         self.food = food 
         self.node = node
-        self.goal_node = None
+        self.goal_node = node
         self.in_transit = 0     #Tempo que demora a percorrer uma certa rota, quando esta a 0 tem que determinar um novo next_node
         self.next_node = None
 
@@ -69,7 +69,10 @@ class Vehicle:
     def get_goal_node(self) -> str:
         return self.goal_node
 
-
+    def arrive(self):
+        self.node = self.next_node
+        self.next_node = None
+        
 #n sei se isto vai ser verificado aqui
     def refill(self):
         self.fuel = self.max_fuel
@@ -80,6 +83,12 @@ class Vehicle:
     def travel_to(self, next_node,  travel_time):
         self.next_node = next_node
         self.in_transit = travel_time
+
+
+    def __str__(self):
+        return (f"ID: {self.id}, Autonomy: {self.autonomy}, Capacity: {self.capacity}, Load: {self.load}, "
+                f"Max Fuel: {self.max_fuel}, Fuel: {self.fuel}, Velocity: {self.velocity}, Food: {self.food}, "
+                f"Node: {self.node}, Goal Node: {self.goal_node}, In Transit: {self.in_transit}, Next Node: {self.next_node}")
 
 
     
