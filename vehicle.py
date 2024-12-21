@@ -1,14 +1,13 @@
 class Vehicle:
 
-    def __init__(self, id: str, autonomy: float, capacity: float, load: float, max_fuel: float, fuel: float, velocity: float, food: float, node: str):
+    def __init__(self, id: str, autonomy: float, capacity: float, max_fuel: float, fuel: float, velocity: float, supplies: float, node: str):
         self.id = id
         self.autonomy = autonomy
         self.capacity = capacity
-        self.load = load
         self.max_fuel = max_fuel
         self.fuel = fuel
         self.velocity = velocity
-        self.food = food 
+        self.supplies = supplies
         self.node = node
         self.goal_node = node
         self.in_transit = 0     #Tempo que demora a percorrer uma certa rota, quando esta a 0 tem que determinar um novo next_node
@@ -36,12 +35,6 @@ class Vehicle:
     def get_fuel(self) -> float:
         return self.fuel
 
-    def set_load(self, load: float):
-        self.load = load
-
-    def get_load(self) -> float:
-        return self.load
-
     def set_capacity(self, capacity: float):
         self.capacity = capacity
 
@@ -54,11 +47,11 @@ class Vehicle:
     def get_velocity(self) -> float:
         return self.velocity
 
-    def set_food(self, food: float):
-        self.food = food
+    def set_supplies(self, supplies: float):
+        self.supplies = supplies
 
-    def get_food(self) -> float:
-        return self.food
+    def get_supplies(self) -> float:
+        return self.supplies
 
     def set_node(self, node: str):
         self.node = node
@@ -81,12 +74,11 @@ class Vehicle:
         if node in self.stack:
             return True
         else :return False
-#n sei se isto vai ser verificado aqui
+
+
     def refill(self):
         self.fuel = self.max_fuel
-
-    def is_at_goal(self) -> bool:
-        return self.node == self.goal_node
+        self.supplies = self.capacity
     
     def travel_to(self, next_node,  travel_time):
         self.next_node = next_node
@@ -96,11 +88,12 @@ class Vehicle:
     def __str__(self):
         return (f"ID: {self.id}, Autonomy: {self.autonomy}, Capacity: {self.capacity}, Load: {self.load}, "
                 f"Max Fuel: {self.max_fuel}, Fuel: {self.fuel}, Velocity: {self.velocity}, Food: {self.food}, "
-                f"Node: {self.node}, Goal Node: {self.goal_node}, In Transit: {self.in_transit}, Next Node: {self.next_node}")
+                f"Node: {self.node}, Goal Node: {self.goal_node}, In Transit: {self.in_transit}, Next Node: {self.next_node} "
+                f"Active: {self.active}")
     
 
     def gasol_distance(self):
-        return (self.autonomy * self.velocity) / self.fuel
+        return (self.velocity * self.fuel) / self.autonomy
 
 
     

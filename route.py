@@ -20,9 +20,9 @@ class Route:
     def set_terrain(self, terrain):
         self.terrain = terrain
 
-    def set_weather_condition(self, weather):
-        self.weather = weather
+    def set_weather(self, climate):
+        self.climate = climate
 
-    def get_weather_condition(self):
-        return self.weather
+    def get_weather(self):
+        return self.climate
     

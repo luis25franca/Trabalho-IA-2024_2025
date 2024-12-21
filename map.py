@@ -8,6 +8,7 @@ class Map:
         self.nodes = {} #id_nodo: nodo
         self.routes = {} #id_nodo : [(rota, destino)] Para cada
         self.priorityZones = []  #Lista que contém todos os nodos ordenados pela sua prioridade
+        self.refillZones = []
     
     def create_map(self):
         self.add_CriticalZone("Napoles","A", (9,6), 34)
@@ -36,46 +37,46 @@ class Map:
         
         self.priorityZones.sort(key=lambda n : n.critical_window)
 
-        self.add_Route("Corso Porta Borsari 121", 0, 1, 3, "H", "G")
+
+        self.add_Route("Corso Porta Borsari 121", 0, 0, 3, "H", "G")
         
         self.add_Route("Vico Giganti 143", 1, 0, 4, "H", "F")
 
         self.add_Route("Via Nolana 61", 0, 0, 7, "G", "E")
 
-        self.add_Route("Piazza della Repubblica 41", 0, 1, 10, "G", "I")
+        self.add_Route("Piazza della Repubblica 41", 0, 0, 10, "G", "I")
 
         self.add_Route("Via Nuova Agnano 114", 1, 0, 2, "G", "F")
         
-        self.add_Route("Vico Giovanna 48", 1, 1, 4, "F", "A")
+        self.add_Route("Vico Giovanna 48", 1, 0, 4, "F", "A")
 
         self.add_Route("Via Matteo Schilizzi 71", 1, 0, 5, "F", "D")
         
         self.add_Route("Via San Domenico 110", 1, 0, 4, "A", "D")
         
-        self.add_Route("Corso Porta Borsari 77", 2, 2, 5, "A", "C")
+        self.add_Route("Corso Porta Borsari 77", 2, 0, 5, "A", "C")
 
-        self.add_Route("Corso Vittorio Emanuele 136", 1, 2, 4, "A", "E")
+        self.add_Route("Corso Vittorio Emanuele 136", 1, 0, 4, "A", "E")
 
-        self.add_Route("Via Foria 10", 1, 1, 2, "D", "C")
+        self.add_Route("Via Foria 10", 1, 0, 2, "D", "C")
 
         self.add_Route("Via Piave 37", 1, 0, 10, "C", "L")
 
-        self.add_Route("Via Nicola Mignogna 127", 2, 0, 6, "L", "J")
+        self.add_Route("Via Nicola Mignogna 127", 1, 0, 6, "L", "J")
         
-        self.add_Route("Via Bologna 134", 1, 0, 3, "J", "E")
+        self.add_Route("Via Bolganone 134", 1, 0, 3, "J", "B")
         
         self.add_Route("Via Santa Lucia 128", 2, 0, 3, "J", "K")
         
-        self.add_Route("Strada Statale 147", 2, 2, 4, "E", "B")
+        self.add_Route("Strada Statale 147", 2, 0, 4, "E", "B")
         
-        self.add_Route("Via delle Viole 137", 1, 1, 1, "B", "I")
+        self.add_Route("Via delle Viole 137", 1, 0, 1, "B", "I")
         
         self.add_Route("Via Venezia 71", 1, 0, 6, "B", "K")
                
-        self.add_Route("Via Alessandro Manzoni 85", 0, 1, 7, "I", "K")
+        self.add_Route("Via Alessandro Manzoni 85", 1, 0, 7, "I", "K")
 
 
-    
     def add_CriticalZone(self, locale, id, coordinates, critical_window):
         node = CriticalZone(locale, id,  coordinates, critical_window)
         self.priorityZones.append(node)
@@ -84,6 +85,7 @@ class Map:
     def add_RefillingStation(self, locale, id, coordinates):
         node = RefillingStation(locale, id, coordinates)
         self.nodes[id] = node
+        self.refillZones.append(node)
         
     def add_Route(self, local, terrain, climate, distance, node1, node2):
         route = Route(local, terrain, climate, distance, node1, node2)
@@ -106,17 +108,19 @@ class Map:
         return self.nodes[node_id]
     
     def get_route(self,node1_id,node2_id):
-        return self.routes(node1_id,node2_id)
+        return self.routes[(node1_id,node2_id)]
 
     def change_weather(self, node1_id,node2_id, new_weather : int):
         if(new_weather < 0 or new_weather > 3):
-            print("Select a valid weather condition.") 
+            print("Select a valid weather condition.")
             return None
         route = self.get_route(node1_id,node2_id)
         route.set_weather_condition(new_weather)
         return 1
-        
 
+    def change_Node_Weather(self, node, climate):
+        for (route, node) in self.routes[node]:
+            route.set_weather(climate)
 
 
 

@@ -61,15 +61,14 @@ def main():
             print(s.greedy(inicio, fim))
             l = input("prima enter para continuar")
         elif exit == 9:
-            rota = input("Escolha a rota para mudar o clima -> ")
+            node = input("Escolha o node para mudar o clima -> ")
             clima = input("Escolha o clima para modificar -> ")
-            s.change_the_weather(rota,clima)
+            s.map.change_Node_Weather(node,clima)
             l = input("prima enter para continuar")
         else:
             print("Input inválido :(")
             l = input("prima enter para continuar")
-        '''   
-
+        '''
 
 if __name__ == "__main__":
     main()
