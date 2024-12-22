@@ -110,17 +110,20 @@ class Map:
     def get_route(self,node1_id,node2_id):
         return self.routes[(node1_id,node2_id)]
 
-    def change_weather(self, node1_id,node2_id, new_weather : int):
+    def change_route_weather(self, node1_id,node2_id, new_weather : int):
         if(new_weather < 0 or new_weather > 3):
-            print("Select a valid weather condition.")
             return None
         route = self.get_route(node1_id,node2_id)
         route.set_weather_condition(new_weather)
         return 1
 
-    def change_Node_Weather(self, node, climate):
+    def change_weather(self, node, climate):
+        if node not in self.nodes.keys():
+            return False
         for (route, node) in self.routes[node]:
-            route.set_weather(climate)
+            if 0<=route.climate <= 3:
+                route.set_weather(climate)
+        return True
 
 
 

@@ -6,69 +6,126 @@ def main():
     g = Graph()
     s = State()
     s.create_state()
+    n_ticks = 0
 
-    exit = -1
-    while exit != 0:
+    choose_algorithm(s)
+    while True:
+        print(f"Tick number: {n_ticks}")
         s.get_vehicle_states()
+
+        print("\tEnter-Avançar um tick")
+        print("\t1-Imprimir Grafo")
+        print("\t2-Desenhar Grafo")
+        print("\t3-Mudar algoritmo")
+        print("\t4-Mudar Clima das rotas de um nodo")
+        print("\t5-Mudar Clima de uma rota")
+        print("\t5-Avançar N ticks")
+        print("\t0-Sair")
         
-        print("1-Imprimir Grafo")
-        print("2-Desenhar Grafo")
-        print("3-Imprimir  nodos de Grafo")
-        print("4-Imprimir arestas de Grafo")
-        print("5-DFS")
-        print("6-BFS")
-        print("7-A*")
-        print("8-Greedy")
-        print("9-Mudar Clima")
-        print("0-Sair")
+        option = input("Introduza a sua opcão -> ")
         
-        exit = int(input("Introduza a sua opcão -> "))
-        
-        if exit == 1:
+        if not option:
             s.update_state()
-        '''    
-        if exit == 0:
-            print("Saindo...")
-        elif exit == 1:
-            print(g.graph)
-            l = input("prima enter para continuar")
-        elif exit == 2:
-            g.draw()
-        elif exit == 3:
-            print(g.graph.keys())
-            l = input("prima enter para continuar")
-        elif exit == 4:
-            print(g.imprime_aresta())
-            l = input("prima enter para continuar")
-        elif exit == 5:
-            inicio = input("Nodo inicial -> ")
-            fim = input("Nodo final -> ")
-            print(s.dfs(inicio, fim, path=[], visited=set()))
-            l = input("prima enter para continuar")
-        elif exit == 6:
-            inicio = input("Nodo inicial -> ")
-            fim = input("Nodo final -> ")
-            print(g.procura_BFS(inicio, fim))
-            l = input("prima enter para continuar")
-        elif exit == 7:
-            inicio = input("Nodo inicial -> ")
-            fim = input("Nodo final -> ")
-            print(g.procura_aStar(inicio, fim))
-            l = input("prima enter para continuar")
-        elif exit == 8:
-            inicio = input("Nodo inicial -> ")
-            fim = input("Nodo final -> ")
-            print(s.greedy(inicio, fim))
-            l = input("prima enter para continuar")
-        elif exit == 9:
-            node = input("Escolha o node para mudar o clima -> ")
-            clima = input("Escolha o clima para modificar -> ")
-            s.map.change_Node_Weather(node,clima)
-            l = input("prima enter para continuar")
+            n_ticks += 1
+            continue
+        if option.isdigit() and 0 <= int(option) <= 5:
+            if option == 0:
+                print("Saindo...")
+                break
+            elif option == 1:
+                #s.print_graph()
+                l = input("Prima enter para continuar")
+            elif option == 2:
+                #s.draw_graph()
+                l = input("Prima enter para continuar")
+            elif option == 3:
+                choose_algorithm(s)
+                l = input("Prima enter para continuar")
+            elif option == 4:
+                change_weather(s)
+                l = input("Prima enter para continuar")
+            elif option == 5:
+                change_route_weather(s)
+                l = input("Prima enter para continuar")
+            elif option == 6:
+                n_ticks = advance_ticks(s, n_ticks)
+                l = input("Prima enter para continuar")
+
         else:
-            print("Input inválido :(")
-            l = input("prima enter para continuar")
-        '''
+            print("Input inválido")
+            l = input("Prima enter para continuar")
+
+
+def choose_algorithm(s) :
+    while(True):
+        print("Escolha o algoritmo")
+        print("\tAlgoritmos 'Real Time':")
+        print("\t\t1-Menor Custo")
+        print("\t\t2-Greedy")
+        print("\t\t3-Greedy + Menor Custo")
+        print("\tAlgoritmos 'A Priori':")
+        print("\t\t4-DFS")
+        print("\t\t5-BFS")
+        print("\t\t6-Custo Uniforme")
+        print("\t\t7-A*")
+        print("\t\t8-Dijkstra")
+        option = input("Introduza a sua opcão -> ")
+        if option.isdigit() and 1 <= int(option) <= 9:
+            s.choose_algorithm(int(option))
+            break
+        else:
+            print("Input inválido")
+
+def change_weather(s):
+    while(True):
+        option = input("Escolhe um nodo no grafo ->")
+        print("Escolhe uma opção de clima, para mudar todas as rotas desse nodo")
+        print("\t1-Céu limpo")
+        print("\t2-Tempestade")
+        print("\t3-Nuvem de Cinzas")
+        option2 = input("Selecione uma opção ->")
+        if option2.isdigit() and 1 <= int(option2) <= 3:
+            result = s.change_weather(option, option2)
+            if not result:
+                print("A operação falhou")
+            else:
+                print("Operação concluída com sucesso")
+            break
+        else:
+            print("Opção inválida")
+
+def change_route_weather(s):
+    while (True):
+        print("Escolhe os nodos que formam a rota que quer mudar no grafo")
+        node1 = input("Primeiro Nodo -> ")
+        node2 = input("Segundo Nodo -> ")
+        print("Escolhe uma opção de clima, para a rota escolhida")
+        print("\t1-Céu limpo")
+        print("\t2-Tempestade")
+        print("\t3-Nuvem de Cinzas")
+        option = input("Selecione uma opção ->")
+        if option.isdigit() and 1 <= int(option) <= 3:
+            result = s.change_route_weather(node1, node2, option)
+            if not result:
+                print("A operação falhou")
+            else:
+                print("Operação concluída com sucesso")
+            break
+        else:
+            print("Opção inválida")
+
+def advance_ticks(s, n_ticks):
+    while(True):
+        option = input("Seleciona quantos ticks pretende avançar ->")
+        if option.isdigit():
+            for i in range(0, int(option)):
+                s.update_state()
+            n_ticks += int(option)
+            print(f"Foram avançados {option} ticks")
+            return n_ticks
+        else:
+            print("Opção inválida")
+
 
 if __name__ == "__main__":
     main()

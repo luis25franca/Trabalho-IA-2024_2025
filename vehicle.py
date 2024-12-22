@@ -11,10 +11,13 @@ class Vehicle:
         self.node = node
         self.goal_node = node
         self.in_transit = 0     #Tempo que demora a percorrer uma certa rota, quando esta a 0 tem que determinar um novo next_node
-        self.next_node = None
+        self.next_node = node
+        self.path = []
         self.stack = []
         self.stack.append(node)
         self.active = True
+        self.flag = True
+
 
 
     def set_autonomy(self, autonomy: float):
@@ -65,10 +68,17 @@ class Vehicle:
     def get_goal_node(self) -> str:
         return self.goal_node
 
+    def set_flag(self, flag):
+        self.flag = flag
+
+    def get_flag(self):
+        return self.flag
+
     def arrive(self):
         self.node = self.next_node
         self.next_node = None
         self.stack.append(self.node)
+
     
     def already_visited(self, node):
         if node in self.stack:
@@ -86,13 +96,13 @@ class Vehicle:
 
 
     def __str__(self):
-        return (f"ID: {self.id}, Autonomy: {self.autonomy}, Capacity: {self.capacity}, Load: {self.load}, "
-                f"Max Fuel: {self.max_fuel}, Fuel: {self.fuel}, Velocity: {self.velocity}, Food: {self.food}, "
+        return (f"ID: {self.id}, Autonomy: {self.autonomy}, Capacity: {self.capacity},  "
+                f"Max Fuel: {self.max_fuel}, Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies} "
                 f"Node: {self.node}, Goal Node: {self.goal_node}, In Transit: {self.in_transit}, Next Node: {self.next_node} "
                 f"Active: {self.active}")
-    
 
-    def gasol_distance(self):
+
+    def fuel_distance(self):
         return (self.velocity * self.fuel) / self.autonomy
 
 
