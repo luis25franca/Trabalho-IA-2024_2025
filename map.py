@@ -101,7 +101,7 @@ class Map:
         neighbours = []  # Initialize as an empty list
         for (route, destination) in self.routes[node_id]:
             neighbours.append((route, destination))
-        print(neighbours)
+        #print(neighbours)
         return neighbours
     
     def get_node(self, node_id):
@@ -124,6 +124,19 @@ class Map:
             if 0<=route.climate <= 3:
                 route.set_weather(climate)
         return True
+
+    def block_node(self, node):
+        for (route, node) in self.routes[node]:
+            route.block_route()
+    
+    def decrement_critical_window(self):
+        for key, value in self.nodes.items():
+            if isinstance(value, CriticalZone): #Não sei se dá para colocar o if de baixo aqui em cima já que pode ser uma refilling station
+                if not value.visited:
+                    value.critical_window -= 1
+                    if value.critical_window == 0:
+                        self.block_node(key)
+
 
 
 

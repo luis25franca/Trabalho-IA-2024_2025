@@ -1,4 +1,6 @@
-class Vehicle:
+from abc import ABC, abstractmethod
+
+class Vehicle(ABC):
 
     def __init__(self, id: str, autonomy: float, capacity: float, max_fuel: float, fuel: float, velocity: float, supplies: float, node: str):
         self.id = id
@@ -13,8 +15,7 @@ class Vehicle:
         self.in_transit = 0     #Tempo que demora a percorrer uma certa rota, quando esta a 0 tem que determinar um novo next_node
         self.next_node = node
         self.path = []
-        self.stack = []
-        self.stack.append(node)
+        self.stack = [node]
         self.active = True
         self.flag = True
 
@@ -83,7 +84,8 @@ class Vehicle:
     def already_visited(self, node):
         if node in self.stack:
             return True
-        else :return False
+        else:
+            return False
 
 
     def refill(self):
@@ -105,5 +107,12 @@ class Vehicle:
     def fuel_distance(self):
         return (self.velocity * self.fuel) / self.autonomy
 
+    @abstractmethod
+    def can_pass(self, route):
+        pass
+
+    @abstractmethod
+    def travel_time(self, route):
+        pass
 
     

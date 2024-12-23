@@ -25,4 +25,7 @@ class Route:
 
     def get_weather(self):
         return self.climate
+
+    def block_route(self):
+        self.climate = 3
     

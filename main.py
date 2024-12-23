@@ -19,7 +19,7 @@ def main():
         print("\t3-Mudar algoritmo")
         print("\t4-Mudar Clima das rotas de um nodo")
         print("\t5-Mudar Clima de uma rota")
-        print("\t5-Avançar N ticks")
+        print("\t6-Avançar N ticks")
         print("\t0-Sair")
         
         option = input("Introduza a sua opcão -> ")
@@ -28,7 +28,9 @@ def main():
             s.update_state()
             n_ticks += 1
             continue
-        if option.isdigit() and 0 <= int(option) <= 5:
+
+        if option.isdigit() and 0 <= int(option) <= 6:
+            option = int(option)
             if option == 0:
                 print("Saindo...")
                 break

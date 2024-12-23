@@ -14,5 +14,5 @@ class Truck(Vehicle):
         if route.terrain == 2:
             multiplier = multiplier*2
         if route.climate == 1 or route.climate == 2:
-           multipier = multiplier *2
+           multiplier = multiplier *2
         return route.distance/self.velocity * multiplier
