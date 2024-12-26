@@ -10,7 +10,7 @@ from refillingStation import RefillingStation
 from truck import Truck
 from vehicle import Vehicle
 from algorithms import Algorithms
-#from graph import Graph
+from graph import Graph
 import heapq
 
 class State:
@@ -20,25 +20,25 @@ class State:
         self.time = 0
         self.algorithm = "Greedy"
         self.algorithms = Algorithms()
-        #self.graph = Graph()
+        self.graph = Graph()
 
 
     def create_state(self):
         self.map.create_map()
         self.fleet.createFleet("H")
-        #self.initialize_graph()
+        self.initialize_graph()
 
     def update_state(self):
         self.time += 1
-        self.map.decrement_critical_window()  #Código para decrementar todas as critizal zones por 1
+        self.map.decrement_critical_window()  # Decrement all critical zones by 1
         for vehicle in self.fleet.getActiveFleet():
             if vehicle.supplies > 0:
                 vehicle.supplies -= 1
-            if vehicle.in_transit <= 0: # O veículo chega a um nodo e precisa de fazer uma decisão de onde ir a seguir
+            if vehicle.in_transit <= 0:  # Vehicle arrives at a node and needs to make a decision
                 vehicle.arrive()
                 if isinstance(self.map.get_node(vehicle.node), RefillingStation):
                     vehicle.refill()
-                if vehicle.node == vehicle.goal_node: #Caso em que o veiculo chega ao seu objetivo
+                if vehicle.node == vehicle.goal_node:  # Vehicle reaches its goal
                     vehicle.stack.clear()
                     if isinstance(self.map.get_node(vehicle.node), CriticalZone):
                         vehicle.supplies -= 5
@@ -55,16 +55,15 @@ class State:
                 vehicle.in_transit -= 1
                 vehicle.fuel -= vehicle.autonomy
 
-
     def make_decision(self, vehicle, current_node, goal_node):
         flag = vehicle.flag
         choice = None
         if self.algorithm == "Lower_Cost":
-            choice = self.algorithms.lower_cost(self.map,vehicle)
+            choice = self.algorithms.lower_cost(self.map, vehicle)
         elif self.algorithm == "Greedy_low":
-            choice = self.algorithms.greedy_low_cost(self.map,vehicle, current_node, goal_node)
+            choice = self.algorithms.greedy_low_cost(self.map, vehicle, current_node, goal_node)
         elif self.algorithm == "Greedy":
-            choice = self.algorithms.greedy(self.map,vehicle, current_node, goal_node)
+            choice = self.algorithms.greedy(self.map, vehicle, current_node, goal_node)
         elif self.algorithm == "DFS":
             if flag:
                 chosen_path = []
@@ -74,25 +73,34 @@ class State:
                 choice = vehicle.path.pop(0)
         elif self.algorithm == "BFS":
             if flag:
-                self.algorithms.bfs(self.map, vehicle)
+                chosen_path = []
+                self.algorithms.bfs(self.map, vehicle, chosen_path)
                 vehicle.flag = False
             if vehicle.path:
-                choice = vehicle.path.pop()
+                choice = vehicle.path.pop(0)
         elif self.algorithm == "A*":
             if flag:
-                self.algorithms.a_star(self.map, vehicle,current_node, goal_node)
+                self.algorithms.a_star(self.map, vehicle, current_node, goal_node)
                 vehicle.flag = False
             if vehicle.path:
-                choice = vehicle.path.pop()
-        elif self.algorithm== "Uniform_Cost":
+                choice = vehicle.path.pop(0)
+        elif self.algorithm == "Uniform_Cost":
             if flag:
                 self.algorithms.unicost(self.map, vehicle, current_node, goal_node)
                 vehicle.flag = False
             if vehicle.path:
-                choice = vehicle.path.pop()
-        #elif self.algorithm == "Dijkstra":
-        return choice
+                choice = vehicle.path.pop(0)
+        elif self.algorithm == "Dijkstra":
+            if flag:
+                self.algorithms.dijkstra(self.map, vehicle, current_node, goal_node)
+                vehicle.flag = False
+            if vehicle.path:
+                choice = vehicle.path.pop(0)
 
+        if choice is None:
+            return None  # Explicitly return None when no choice can be made
+
+        return choice
 
     def new_goal(self, vehicle, current_node):
        if not self.map.priorityZones:
@@ -155,18 +163,29 @@ class State:
         self.fleet.raiseFlag()
         return self.map.change_route_weather(node1,node2,weather)
 
-    '''  
+
     def draw_graph(self):
             self.graph.draw()
-        
-    def initialize_graph(self):
-        for node in self.map.nodes:
-                self.graph.add_heuristic(node.locale, 0)
-                
-        for edge in self.map.edges:
-                node1, node2, weight = edge
-                self.graph.add_edge(node1.locale, node2.locale, weight)
 
-    '''
+    def initialize_graph(self):
+        for node_id, node in self.map.nodes.items():
+            # Ensure that `node` has a `locale` attribute (it should be a Node object)
+            if hasattr(node, 'locale'):
+                self.graph.add_heuristic(node.locale, 0)
+            else:
+                print(f"Node {node_id} ({node}) is missing the 'locale' attribute.")
+
+        for node1_id, routes in self.map.routes.items():
+            for route, node2_id in routes:
+                node1 = self.map.get_node(node1_id)
+                node2 = self.map.get_node(node2_id)
+                if hasattr(node1, 'locale') and hasattr(node2, 'locale'):
+                    self.graph.add_edge(node1.locale, node2.locale, route.distance)
+                else:
+                    print(f"One of the nodes ({node1_id}, {node2_id}) lacks a 'locale' attribute.")
+
+    def print_graph(self):
+        pass
+
 
 

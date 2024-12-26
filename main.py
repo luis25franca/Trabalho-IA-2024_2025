@@ -13,14 +13,14 @@ def main():
         print(f"Tick number: {n_ticks}")
         s.get_vehicle_states()
 
-        print("\tEnter-Avançar um tick")
-        print("\t1-Imprimir Grafo")
-        print("\t2-Desenhar Grafo")
-        print("\t3-Mudar algoritmo")
-        print("\t4-Mudar Clima das rotas de um nodo")
-        print("\t5-Mudar Clima de uma rota")
-        print("\t6-Avançar N ticks")
-        print("\t0-Sair")
+        print("\tEnter - Avançar um tick")
+        print("\t1 - Imprimir Grafo")
+        print("\t2 - Desenhar Grafo")
+        print("\t3 - Mudar algoritmo")
+        print("\t4 - Mudar Clima das rotas de um nodo")
+        print("\t5 - Mudar Clima de uma rota")
+        print("\t6 - Avançar N ticks")
+        print("\t0 - Sair")
         
         option = input("Introduza a sua opcão -> ")
         
@@ -35,10 +35,10 @@ def main():
                 print("Saindo...")
                 break
             elif option == 1:
-                #s.print_graph()
+                s.print_graph()
                 l = input("Prima enter para continuar")
             elif option == 2:
-                #s.draw_graph()
+                s.draw_graph()
                 l = input("Prima enter para continuar")
             elif option == 3:
                 choose_algorithm(s)
@@ -80,12 +80,12 @@ def choose_algorithm(s) :
 
 def change_weather(s):
     while(True):
-        option = input("Escolhe um nodo no grafo ->")
+        option = input("Escolhe um nodo no grafo -> ")
         print("Escolhe uma opção de clima, para mudar todas as rotas desse nodo")
-        print("\t1-Céu limpo")
-        print("\t2-Tempestade")
-        print("\t3-Nuvem de Cinzas")
-        option2 = input("Selecione uma opção ->")
+        print("\t1 - Céu limpo")
+        print("\t2 - Tempestade")
+        print("\t3 - Nuvem de Cinzas")
+        option2 = input("Selecione uma opção -> ")
         if option2.isdigit() and 1 <= int(option2) <= 3:
             result = s.change_weather(option, option2)
             if not result:
@@ -102,10 +102,10 @@ def change_route_weather(s):
         node1 = input("Primeiro Nodo -> ")
         node2 = input("Segundo Nodo -> ")
         print("Escolhe uma opção de clima, para a rota escolhida")
-        print("\t1-Céu limpo")
-        print("\t2-Tempestade")
-        print("\t3-Nuvem de Cinzas")
-        option = input("Selecione uma opção ->")
+        print("\t1 - Céu limpo")
+        print("\t2 - Tempestade")
+        print("\t3 - Nuvem de Cinzas")
+        option = input("Selecione uma opção -> ")
         if option.isdigit() and 1 <= int(option) <= 3:
             result = s.change_route_weather(node1, node2, option)
             if not result:
@@ -118,7 +118,7 @@ def change_route_weather(s):
 
 def advance_ticks(s, n_ticks):
     while(True):
-        option = input("Seleciona quantos ticks pretende avançar ->")
+        option = input("Seleciona quantos ticks pretende avançar -> ")
         if option.isdigit():
             for i in range(0, int(option)):
                 s.update_state()

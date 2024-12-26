@@ -2,8 +2,9 @@
 
 from map import Map
 import math
-from queue import Queue
+from queue import Queue, PriorityQueue
 import heapq
+from collections import deque
 
 class Algorithms:
     def unstuck(self, vehicle, neighbours):
@@ -128,42 +129,30 @@ class Algorithms:
         return None  # No path found
 
 
-    def bfs(self, map : Map, vehicle):
+    def bfs(self, map: Map, vehicle, chosen_path):
         current_node = vehicle.get_node()
         goal_node = vehicle.get_goal_node()
-        stack = vehicle.stack
 
-        q = Queue()
+        queue = deque([(current_node, [])])  # Queue holds (node, path)
+        visited = {current_node}  # Track visited nodes
 
-        q.put(current_node)
-        stack.append(current_node)
+        while queue:
+            node, path = queue.popleft()  # Pop from the front of the queue (FIFO)
 
-        parent = dict()
-        parent[current_node] = None
-
-        path_found = False
-        while not q.empty() and path_found == False:
-            node = q.get()
             if node == goal_node:
-                path_found = True
-            else:
-                for neighbour in map.get_neighbours(node):
-                    if neighbour not in stack:
-                        q.put(neighbour)
-                        parent[neighbour] = node
-                        stack.append(neighbour)
+                vehicle.path = chosen_path
+                return path
 
-        vehicle.stack = stack
-        path = []
+            # Get neighbors of the current node
+            neighbours = map.get_neighbours(node)
+            for neighbour in neighbours:
+                if neighbour[1] not in visited:  # Avoid revisiting nodes
+                    visited.add(neighbour[1])  # Mark the neighbour as visited
+                    new_path = path + [neighbour[1]]
+                    chosen_path.append(neighbour)  # Add to chosen path
+                    queue.append((neighbour[1], new_path))  # Enqueue the neighbor with its path
 
-        if path_found:
-            path.append(goal_node)
-            while parent[goal_node] is not None:
-                path.append(parent[goal_node])
-                goal_node = parent[goal_node]
-            path.reverse()
-        vehicle.path = path
-        return path
+        return None
 
     def unicost(self, map: Map, vehicle, current_node, goal_node):
         # open_list é uma lista de tuplas (route, node) que foram visitados, mas cujos vizinhos não foram inspecionados
@@ -182,64 +171,8 @@ class Algorithms:
 
             # Encontrar um nó com o valor mais baixo de f() - função de avaliação (usando a distância)
             for route, node in open_list:
-                if n is None or distance[node] < distance[n]:
-                    n = node
-                    route_to_n = route
-
-            if n is None:
-                print('Path does not exist!')
-                return
-
-            # Se o nó atual for o goal_node, começamos a reconstruir o caminho do mesmo até ao start_node
-            if n == goal_node:
-                while parents[n] != n:
-                    vehicle.path.append((route_to_n, n))  # Adiciona rota e nó ao caminho
-                    n = parents[n]
-                return
-
-            # Para todos os vizinhos do nó atual
-            for (route, node) in map.get_neighbours(n):
-                # Se o nó não estiver em open_list nem em closed_list, adiciona-o
-                if node not in [n for _, n in open_list] and node not in closed_list:
-                    open_list.append((route, node))
-                    parents[node] = n
-                    distance[node] = distance[n] + route.distance
-                else:
-                    if distance[node] > distance[n] + route.distance:
-                        distance[node] = distance[n] + route.distance
-                        parents[node] = n
-
-                        if node in closed_list:
-                            closed_list.remove(node)
-                            open_list.append((route, node))
-
-            # Remove n de open_list e adiciona-o a closed_list porque todos os seus vizinhos foram inspecionados
-            for route, node in vehicle.stack:
-                if node == n:
-                    vehicle.stack.remove((route, node))
-                    break
-            closed_list.add(n)
-
-        print('Path does not exist!')
-
-    def unicost(self, map: Map, vehicle, current_node, goal_node):
-        # open_list é uma lista de tuplas (route, node) que foram visitados, mas cujos vizinhos não foram inspecionados
-        open_list = [(None, current_node)]
-        closed_list = set()
-
-        # distance contém as distâncias atuais de start_node para todos os outros nós
-        distance = {current_node: 0}
-
-        # parents contém um mapa de adjacência de todos os nós
-        parents = {current_node: current_node}
-
-        while len(open_list) > 0:
-            n = None
-            route_to_n = None
-
-            # Encontrar um nó com o valor mais baixo de f() - função de avaliação (usando a distância)
-            for route, node in open_list:
-                if n is None or distance[node] + self.get_heuristic(map, node, vehicle.goal_node) < distance[n] + self.get_heuristic(map, n, vehicle.goal_node):
+                if n is None or distance[node] + self.get_heuristic(map, node, vehicle.goal_node) < distance[
+                    n] + self.get_heuristic(map, n, vehicle.goal_node):
                     n = node
                     route_to_n = route
 
@@ -279,32 +212,89 @@ class Algorithms:
     def get_heuristic(self, map: Map, node1, node2):
         return self.estimated_distance(map.nodes[node1].coordinates,map.nodes[node2].coordinates)
 
-    def dijkstra(self,map : Map,vehicle):
-        current_node = vehicle.get_node()
-        goal_node = vehicle.get_goal_node()
+    def dijkstra(self, map: Map, vehicle, current_node, goal_node):
+        # Min-heap priority queue for Dijkstra's algorithm, stores (distance, node)
+        open_list = []
+        heapq.heappush(open_list, (0, current_node))  # Priority queue stores (distance, node_id)
 
-        distances = {node: float(1000000) for node in map.nodes}
-        distances[current_node] = 0
+        came_from = {}  # Keeps track of the best parent node
+        distance = {current_node: 0}  # Distance from start to each node
 
-        priority_queue = [(0, current_node)]  # (distance, node)
+        while open_list:
+            # Get the node with the smallest distance (min-heap)
+            current_distance, current = heapq.heappop(open_list)
 
-        while priority_queue:
-            current_distance, current_node = heapq.heappop(priority_queue)
+            # If the goal node is reached, reconstruct the path
+            if current == goal_node:
+                path = []
+                while current in came_from:
+                    prev = came_from[current]
+                    route = next((r for r, n in map.get_neighbours(prev) if n == current), None)
+                    path.append((route, current))
+                    current = prev
+                vehicle.path = path[::-1]  # Reverse path for correct order
+                return vehicle.path
 
-            if current_node == goal_node:
-                return current_distance
+            # Explore neighbors
+            for route, neighbor in map.get_neighbours(current):
+                if not vehicle.can_pass(route):  # Skip if vehicle cannot pass through this route
+                    continue
 
-            if current_distance > distances[current_node]:
-                continue
+                # Calculate tentative distance
+                tentative_distance = current_distance + route.distance
 
-            for neighbour in (map.nodes.items()):
-                if neighbour.get_id() not in vehicle.stack:
-                    rot = map.get_route(current_node, neighbour)
-                    dis = rot.get_distance()
-                    distance = current_distance + dis
+                # If a shorter path to the neighbor is found
+                if neighbor not in distance or tentative_distance < distance[neighbor]:
+                    came_from[neighbor] = current
+                    distance[neighbor] = tentative_distance
+                    heapq.heappush(open_list, (tentative_distance, neighbor))
 
-                    if distance < distances[neighbour]:
-                        distances[neighbour] = distance
-                        heapq.heappush(priority_queue, (distance, neighbour))
+        print("Path does not exist!")
+        return None
 
-        return float(1000000)
+    def a_star(self, map: Map, vehicle, current_node, goal_node):
+        open_list = PriorityQueue()
+        open_list.put((0, current_node))  # Priority queue stores (f_score, node_id)
+
+        came_from = {}  # Keeps track of the best parent node
+        g_score = {current_node: 0}  # Distance from start to each node
+        f_score = {current_node: self.estimated_distance(map.get_node(current_node).coordinates,
+                                                         map.get_node(goal_node).coordinates)}
+
+        while not open_list.empty():
+            # Get the node with the lowest f_score
+            _, current = open_list.get()
+
+            # If the goal node is reached, reconstruct the path
+            if current == goal_node:
+                path = []
+                while current in came_from:
+                    prev = came_from[current]
+                    route = next((r for r, n in map.get_neighbours(prev) if n == current), None)
+                    path.append((route, current))
+                    current = prev
+                vehicle.path = path[::-1]  # Reverse path for correct order
+                return vehicle.path
+
+            # Explore neighbors
+            for route, neighbor in map.get_neighbours(current):
+                if not vehicle.can_pass(route):
+                    continue
+
+                # Calculate tentative g_score
+                tentative_g_score = g_score[current] + route.distance
+
+                if neighbor not in g_score or tentative_g_score < g_score[neighbor]:
+                    came_from[neighbor] = current
+                    g_score[neighbor] = tentative_g_score
+                    f_score[neighbor] = tentative_g_score + self.estimated_distance(
+                        map.get_node(neighbor).coordinates,
+                        map.get_node(goal_node).coordinates
+                    )
+                    open_list.put((f_score[neighbor], neighbor))
+
+        print("Path does not exist!")
+        return None
+
+
+
