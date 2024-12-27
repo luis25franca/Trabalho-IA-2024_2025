@@ -7,6 +7,8 @@ from queue import Queue
 import networkx as nx
 import matplotlib.pyplot as plt
 from node import Node
+import matplotlib.pyplot as plt
+import matplotlib.image as mpimg
 
 class Graph:
     def __init__(self):
@@ -56,7 +58,7 @@ class Graph:
     def get_heuristic(self, node_locale):
         return self.heuristics.get(node_locale, 1000)
 
-    def draw(self):
+    def draw(self, background_image_path="Pompeia.png"):
         graph = nx.Graph()
 
         for node in self.nodes:
@@ -64,7 +66,29 @@ class Graph:
             for adjacent, distance in self.graph[node.get_name()]:
                 graph.add_edge(node.get_name(), adjacent, weight=distance)
 
-        pos = nx.spring_layout(graph)
+        pos = {
+            "Napoles": (9,6),
+            "Pompeia": (15,3),
+            "Partenio": (12,9),
+            "Maddaloni": (10,9),
+            "Portici": (12,5),
+            "Afragola": (6,7),
+            "Bagnoli": (6,5),
+            "Bacoli": (3,5),
+            "Vico Equense": (15,2),
+            "Sarno": (15,6),
+            "Cava de Tirreni": (16,9),
+            "Montesarchio": (20,3)
+        }
+
+        # Set up the plot
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+        # Add the background image if provided
+        if background_image_path:
+            img = mpimg.imread(background_image_path)
+            ax.imshow(img, extent=[0, 21, 0, 10], aspect='auto')
+
         nx.draw_networkx(graph, pos, with_labels=True, font_weight='bold')
         labels = nx.get_edge_attributes(graph, 'weight')
         nx.draw_networkx_edge_labels(graph, pos, edge_labels=labels)

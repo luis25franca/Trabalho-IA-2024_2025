@@ -10,7 +10,7 @@ class Algorithms:
     def unstuck(self, vehicle, neighbours):
         for i in range(len(vehicle.stack)):
             for neighbour in neighbours:
-                if vehicle.stack[i] in neighbour:
+                if vehicle.stack[i] in neighbour and vehicle.can_pass(neighbour[0]):
                     del vehicle.stack[i]
                     return neighbour
         return None
@@ -27,9 +27,8 @@ class Algorithms:
         goal_node = map.get_node(goal_node_id)
 
         for route, next_node_id in neighbours:
-            if not vehicle.already_visited(next_node_id) and vehicle.can_pass:
+            if not vehicle.already_visited(next_node_id) and vehicle.can_pass(route):
                 next_node = map.get_node(next_node_id)
-                print(f"the travel time is {vehicle.travel_time(route)}")
                 heuristic = (self.estimated_distance( goal_node.coordinates, next_node.coordinates) / vehicle.velocity)
                 if best_heuristic > heuristic:
                     best_heuristic = heuristic
@@ -44,9 +43,8 @@ class Algorithms:
         goal_node = map.get_node(goal_node_id)
 
         for route, next_node_id in neighbours:
-            if not vehicle.already_visited(next_node_id) and vehicle.can_pass:
+            if not vehicle.already_visited(next_node_id) and vehicle.can_pass(route):
                 next_node = map.get_node(next_node_id)
-                print(f"the travel time is {vehicle.travel_time(route)}")
                 heuristic = vehicle.travel_time(route) + (self.estimated_distance( goal_node.coordinates, next_node.coordinates) / vehicle.velocity)
                 if best_heuristic > heuristic:
                     best_heuristic = heuristic
@@ -68,46 +66,18 @@ class Algorithms:
             if not vehicle.already_visited(next_node_id):
                 if vehicle.can_pass(route):
                     tt = vehicle.travel_time(route)
+                    #print(f"ESTE E O TRAVEL TIME: {tt} da rota de {route.node1} a {route.node2}")
                     if best_choice > tt:
                         best_choice = tt
                         choice = (route, next_node_id)
         if not choice: return self.unstuck(vehicle, neighbours)
         else: return choice
-    """
-    def dfs(self, map : Map, vehicle, chosen_path):
-       current_node = vehicle.get_node()
-       goal_node = vehicle.get_goal_node()
 
-       vehicle.stack.append(current_node)
-
-       if current_node == goal_node:
-           vehicle.stack.clear()
-           return chosen_path
-
-       neighbours = map.get_neighbours(current_node)
-       for neighbour in neighbours:
-            if neighbour not in vehicle.stack:
-               #vehicle.travel_to(neighbour[1],vehicle.travel_time(neighbour[0]))
-               vehicle.current_node = neighbour[1]
-               print(vehicle.current_node)
-
-               chosen_path.append(neighbour[1])
-
-               result = self.dfs(map,vehicle,chosen_path)
-               print("HELLO")
-               if result is not None:
-                   vehicle.flag = False
-                   vehicle.path = chosen_path
-                   #return result
-            #chosen_path.pop()
-            vehicle.flag = False
-            return None
-    """
     def dfs(self, map: Map, vehicle, chosen_path):
         current_node = vehicle.get_node()
         goal_node = vehicle.get_goal_node()
 
-        stack = [(current_node, [])]  # Stack holds (node, path)
+        stack = [(current_node, [])]
 
         while stack:
             node, path = stack.pop()
@@ -115,18 +85,18 @@ class Algorithms:
                 vehicle.path = chosen_path
                 return path
 
-            if node not in vehicle.stack:  # Ensure no cycles
+            if node not in vehicle.stack:
                 vehicle.stack.append(node)
 
 
                 neighbours = map.get_neighbours(node)
                 for neighbour in neighbours:
-                    if neighbour[1] not in vehicle.stack:
+                    if neighbour[1] not in vehicle.stack and vehicle.can_pass(neighbour[0]):
                         chosen_path.append(neighbour)
                         stack.append((neighbour[1], path + [neighbour[1]]))
                         break
 
-        return None  # No path found
+        return None
 
 
     def bfs(self, map: Map, vehicle, chosen_path):
@@ -146,11 +116,11 @@ class Algorithms:
             # Get neighbors of the current node
             neighbours = map.get_neighbours(node)
             for neighbour in neighbours:
-                if neighbour[1] not in visited:  # Avoid revisiting nodes
-                    visited.add(neighbour[1])  # Mark the neighbour as visited
+                if neighbour[1] not in visited and vehicle.can_pass(neighbour[0]):
+                    visited.add(neighbour[1])
                     new_path = path + [neighbour[1]]
-                    chosen_path.append(neighbour)  # Add to chosen path
-                    queue.append((neighbour[1], new_path))  # Enqueue the neighbor with its path
+                    chosen_path.append(neighbour)
+                    queue.append((neighbour[1], new_path))
 
         return None
 
@@ -185,10 +155,13 @@ class Algorithms:
                 while parents[n] != n:
                     vehicle.path.append((route_to_n, n))  # Adiciona rota e nó ao caminho
                     n = parents[n]
+                vehicle.path.reverse()
                 return
 
             # Para todos os vizinhos do nó atual
             for (route, node) in map.get_neighbours(n):
+                if not vehicle.can_pass(route):
+                    continue
                 # Se o nó não estiver em open_list nem em closed_list, adiciona-o
                 if node not in [n for _, n in open_list] and node not in closed_list:
                     open_list.append((route, node))

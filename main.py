@@ -11,8 +11,8 @@ def main():
     choose_algorithm(s)
     while True:
         print(f"Tick number: {n_ticks}")
-        s.get_vehicle_states()
 
+        print(s.get_vehicle_states())
         print("\tEnter - Avançar um tick")
         print("\t1 - Imprimir Grafo")
         print("\t2 - Desenhar Grafo")
@@ -35,7 +35,9 @@ def main():
                 print("Saindo...")
                 break
             elif option == 1:
-                s.print_graph()
+                print("1")
+                print(s.print_graph())
+                print("2")
                 l = input("Prima enter para continuar")
             elif option == 2:
                 s.draw_graph()

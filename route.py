@@ -28,4 +28,7 @@ class Route:
 
     def block_route(self):
         self.climate = 3
+
+    def __str__(self):
+        return self.locale
     

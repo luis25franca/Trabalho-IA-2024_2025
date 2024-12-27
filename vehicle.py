@@ -96,13 +96,9 @@ class Vehicle(ABC):
         self.next_node = next_node
         self.in_transit = travel_time
 
-
+    @abstractmethod
     def __str__(self):
-        return (f"ID: {self.id}, Autonomy: {self.autonomy}, Capacity: {self.capacity},  "
-                f"Max Fuel: {self.max_fuel}, Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies} "
-                f"Node: {self.node}, Goal Node: {self.goal_node}, In Transit: {self.in_transit}, Next Node: {self.next_node} "
-                f"Active: {self.active}")
-
+        pass
 
     def fuel_distance(self):
         return (self.velocity * self.fuel) / self.autonomy

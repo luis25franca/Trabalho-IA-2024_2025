@@ -43,6 +43,7 @@ class State:
                     if isinstance(self.map.get_node(vehicle.node), CriticalZone):
                         vehicle.supplies -= 5
                     self.new_goal(vehicle, vehicle.node)
+                    vehicle.stack.append(vehicle.node)
                     vehicle.flag = True
                 result = self.make_decision(vehicle, vehicle.node, vehicle.goal_node)
                 if not result:
@@ -133,7 +134,8 @@ class State:
 
 
     def get_vehicle_states(self):
-        self.fleet.drawFleet()
+        #self.fleet.drawFleet()
+        return str(self.fleet)
 
     def choose_algorithm(self,option : int):
         if option == 1:
@@ -163,6 +165,9 @@ class State:
         self.fleet.raiseFlag()
         return self.map.change_route_weather(node1,node2,weather)
 
+    def print_graph(self):
+        print("3")
+        return str(self.map)
 
     def draw_graph(self):
             self.graph.draw()
@@ -184,8 +189,6 @@ class State:
                 else:
                     print(f"One of the nodes ({node1_id}, {node2_id}) lacks a 'locale' attribute.")
 
-    def print_graph(self):
-        pass
 
 
 

@@ -5,9 +5,7 @@ class Node:
         self.id = id
         self.locale = locale
         self.coordinates = coordinates
-        
-    def __str__(self):
-        return "node " + self.locale
+
 
     def __repr__(self):
         return "node " + self.locale
@@ -20,6 +18,9 @@ class Node:
 
     def get_name(self):
         return self.locale
+
+    def __str__(self):
+        return f"{self.locale} ({self.id})"
 
     def __eq__(self, other):
         return self.locale == other.locale

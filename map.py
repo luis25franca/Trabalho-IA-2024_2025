@@ -1,3 +1,4 @@
+from climate import Climate
 from route import Route
 from criticalZone import CriticalZone
 from refillingStation import RefillingStation
@@ -31,9 +32,9 @@ class Map:
 
         self.add_CriticalZone("Sarno","J", (15,6), 21)
 
-        self.add_CriticalZone("Cava de Tirreni","K", (16,9), 32) #refill idk
+        self.add_CriticalZone("Cava de Tirreni","L", (16,9), 32) #refill idk
 
-        self.add_CriticalZone("Montesarchio", "L", (20,3), 23) #refill idk
+        self.add_CriticalZone("Montesarchio", "K", (20,3), 23) #refill idk
         
         self.priorityZones.sort(key=lambda n : n.critical_window)
 
@@ -56,25 +57,25 @@ class Map:
         
         self.add_Route("Corso Porta Borsari 77", 2, 0, 5, "A", "C")
 
-        self.add_Route("Corso Vittorio Emanuele 136", 1, 0, 4, "A", "E")
+        self.add_Route("Corso Vittorio Emanuele 136", 1, 0, 3, "A", "E")
 
         self.add_Route("Via Foria 10", 1, 0, 2, "D", "C")
 
-        self.add_Route("Via Piave 37", 1, 0, 10, "C", "L")
+        self.add_Route("Via Piave 37", 1, 0, 4, "C", "L")
 
         self.add_Route("Via Nicola Mignogna 127", 1, 0, 6, "L", "J")
         
-        self.add_Route("Via Bolganone 134", 1, 0, 3, "J", "B")
+        self.add_Route("Via Bolganone 134", 1, 0, 4, "J", "B")
         
-        self.add_Route("Via Santa Lucia 128", 2, 0, 3, "J", "K")
+        self.add_Route("Via Santa Lucia 128", 2, 0, 6, "J", "K")
         
         self.add_Route("Strada Statale 147", 2, 0, 4, "E", "B")
         
         self.add_Route("Via delle Viole 137", 1, 0, 1, "B", "I")
         
-        self.add_Route("Via Venezia 71", 1, 0, 6, "B", "K")
+        self.add_Route("Via Venezia 71", 1, 0, 4, "B", "K")
                
-        self.add_Route("Via Alessandro Manzoni 85", 1, 0, 7, "I", "K")
+        self.add_Route("Via Alessandro Manzoni 85", 1, 0, 5, "I", "K")
 
 
     def add_CriticalZone(self, locale, id, coordinates, critical_window):
@@ -101,21 +102,22 @@ class Map:
         neighbours = []  # Initialize as an empty list
         for (route, destination) in self.routes[node_id]:
             neighbours.append((route, destination))
-        #print(neighbours)
         return neighbours
     
     def get_node(self, node_id):
         return self.nodes[node_id]
     
     def get_route(self,node1_id,node2_id):
-        return self.routes[(node1_id,node2_id)]
+        for (route, node) in self.routes[node1_id]:
+            if node == node2_id:
+                return route
+        return None
 
-    def change_route_weather(self, node1_id,node2_id, new_weather : int):
-        if(new_weather < 0 or new_weather > 3):
-            return None
+    def change_route_weather(self, node1_id,node2_id, new_weather):
         route = self.get_route(node1_id,node2_id)
-        route.set_weather_condition(new_weather)
-        return 1
+        if not route: return False
+        route.set_weather(new_weather)
+        return True
 
     def change_weather(self, node, climate):
         if node not in self.nodes.keys():
@@ -137,15 +139,11 @@ class Map:
                     if value.critical_window == 0:
                         self.block_node(key)
 
-
-
-
-
-
-
-
-
-
-
-
-
+    def __str__(self):
+        out = ""
+        for key in self.routes.keys():
+            out = out + str(key) + ": "
+            for key2, value2 in self.routes[key]:
+                out = out + str(key2) + ": " + str(value2) + ","
+            out = out + "\n"
+        return out

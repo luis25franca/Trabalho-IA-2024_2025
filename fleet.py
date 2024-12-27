@@ -22,7 +22,6 @@ class Fleet:
 
     def drawFleet(self):
         for key, vehicle in self.fleet.items():
-            # Optional: Print individual attributes for deeper debugging
             print(vehicle)
 
     def getActiveFleet(self):
@@ -35,4 +34,10 @@ class Fleet:
     def raiseFlag(self):
         for vehicle in self.fleet.values():
             vehicle.flag = True
+
+    def __str__(self):
+        out = ""
+        for key, vehicle in self.fleet.items():
+            out = out + str(vehicle) + "\n"
+        return out
         
