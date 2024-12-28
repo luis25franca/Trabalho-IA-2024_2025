@@ -23,4 +23,4 @@ class Helicopter(Vehicle):
         elif(self.in_transit <= 0):
             return (f"Helicopter: {self.id} is at {self.next_node}; Goal_node: {self.goal_node} Autonomy: {self.autonomy}, Goal_node: {self.goal_node}  Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies}")
         elif (self.in_transit > 0):
-            return (f"Helicopter: {self.id} is in transit from {self.node} to {self.next_node}; Goal_node: {self.goal_node} Autonomy: {self.autonomy},  Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies}")
+            return (f"Helicopter: {self.id} is in transit from {self.node} to {self.next_node} remaining ticks : {self.in_transit}; Goal_node: {self.goal_node} Autonomy: {self.autonomy},  Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies}")

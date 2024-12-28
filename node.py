@@ -17,7 +17,7 @@ class Node:
         return self.id
 
     def get_name(self):
-        return self.locale
+        return f"{self.locale}\n{self.id}"
 
     def __str__(self):
         return f"{self.locale} ({self.id})"

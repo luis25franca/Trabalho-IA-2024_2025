@@ -32,10 +32,11 @@ class Map:
 
         self.add_CriticalZone("Sarno","J", (15,6), 21)
 
+        self.add_CriticalZone("Montesarchio", "K", (20, 3), 23)  # refill idk
+
         self.add_CriticalZone("Cava de Tirreni","L", (16,9), 32) #refill idk
 
-        self.add_CriticalZone("Montesarchio", "K", (20,3), 23) #refill idk
-        
+
         self.priorityZones.sort(key=lambda n : n.critical_window)
 
 
@@ -130,20 +131,30 @@ class Map:
     def block_node(self, node):
         for (route, node) in self.routes[node]:
             route.block_route()
+
+    def unblock_node(self, node):
+        for (route, node) in self.routes[node]:
+            route.set_weather(0)
     
     def decrement_critical_window(self):
+        list = []
         for key, value in self.nodes.items():
             if isinstance(value, CriticalZone): #Não sei se dá para colocar o if de baixo aqui em cima já que pode ser uma refilling station
                 if not value.visited:
                     value.critical_window -= 1
                     if value.critical_window == 0:
                         self.block_node(key)
+                        list.append(key)
+        return list
+
 
     def __str__(self):
-        out = ""
+        out = "Nodos:"
+        for node in self.nodes.values():
+            out += "\n" + str(node)
+        out += "\nRotas:"
         for key in self.routes.keys():
-            out = out + str(key) + ": "
-            for key2, value2 in self.routes[key]:
-                out = out + str(key2) + ": " + str(value2) + ","
-            out = out + "\n"
-        return out
+            out += "\n " + str(key) + " to "
+            for route, node in self.routes[key]:
+                out += "\n\t" + node + " : " + str(route)
+        return out + "\n"

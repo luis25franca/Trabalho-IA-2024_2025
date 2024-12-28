@@ -26,4 +26,4 @@ class Truck(Vehicle):
         elif(self.in_transit <= 0):
             return(f"Truck: {self.id} is at {self.next_node}; Goal_node: {self.goal_node} Autonomy: {self.autonomy}, Goal_node: {self.goal_node}  Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies}")
         elif (self.in_transit > 0):
-            return(f"Truck: {self.id} is in transit from {self.node} to {self.next_node}; Goal_node: {self.goal_node} Autonomy: {self.autonomy},  Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies}")
+            return(f"Truck: {self.id} is in transit from {self.node} to {self.next_node} Remaining ticks : {self.in_transit}; Goal_node: {self.goal_node} Autonomy: {self.autonomy},  Fuel: {self.fuel}, Velocity: {self.velocity}, Supplies: {self.supplies}")

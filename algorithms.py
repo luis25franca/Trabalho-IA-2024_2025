@@ -76,6 +76,8 @@ class Algorithms:
     def dfs(self, map: Map, vehicle, chosen_path):
         current_node = vehicle.get_node()
         goal_node = vehicle.get_goal_node()
+        vehicle.stack.clear()
+        i=1
 
         stack = [(current_node, [])]
 
@@ -86,54 +88,108 @@ class Algorithms:
                 return path
 
             if node not in vehicle.stack:
-                vehicle.stack.append(node)
 
+                vehicle.stack.append(node)
 
                 neighbours = map.get_neighbours(node)
                 for neighbour in neighbours:
+                    #print(f"{vehicle.can_pass(neighbour[0])} + {neighbour[1]}")
+                    i=1
                     if neighbour[1] not in vehicle.stack and vehicle.can_pass(neighbour[0]):
+                        i=0
                         chosen_path.append(neighbour)
                         stack.append((neighbour[1], path + [neighbour[1]]))
                         break
-
+                if i==1:
+                    n = chosen_path[len(chosen_path)-2]
+                    chosen_path.pop()
+                    stack.append((n[1],path))
         return None
 
-
-    def bfs(self, map: Map, vehicle, chosen_path):
+    def dfs2(self, map: Map, vehicle, chosen_path):
         current_node = vehicle.get_node()
         goal_node = vehicle.get_goal_node()
 
-        queue = deque([(current_node, [])])  # Queue holds (node, path)
-        visited = {current_node}  # Track visited nodes
+        stack = [(current_node, [])]  # Stack holds (node, path)
 
-        while queue:
-            node, path = queue.popleft()  # Pop from the front of the queue (FIFO)
+        while stack:
+            node, path = stack.pop()
 
             if node == goal_node:
                 vehicle.path = chosen_path
                 return path
 
-            # Get neighbors of the current node
-            neighbours = map.get_neighbours(node)
-            for neighbour in neighbours:
-                if neighbour[1] not in visited and vehicle.can_pass(neighbour[0]):
-                    visited.add(neighbour[1])
-                    new_path = path + [neighbour[1]]
-                    chosen_path.append(neighbour)
-                    queue.append((neighbour[1], new_path))
+            if node not in vehicle.stack:  # Ensure no cycles
+                vehicle.stack.append(node)
 
+                # Retrieve neighbors of the current node
+                neighbors = map.get_neighbours(node)
+
+                dead_end = True  # Assume no progress is possible
+                for neighbor in neighbors:
+                    neighbor_node = neighbor[1]  # Extract the neighboring node
+                    if neighbor_node not in vehicle.stack and vehicle.can_pass(neighbor[0]):  # Check if it's unvisited
+                        dead_end = False
+                        chosen_path.append(neighbor)
+                        stack.append((neighbor_node, path + [neighbor_node]))
+
+                if dead_end:
+                    # Backtrack: Remove the current node from the stack
+                    vehicle.stack.pop()
+
+        return None
+    # No path found
+
+    def bfs(self, map: Map, vehicle, chosen_path):
+        current_node = vehicle.get_node()
+        goal_node = vehicle.get_goal_node()
+
+        # Queue holds tuples of (current node, path to current node)
+        queue = deque([(current_node, None)])  # Start node has no parent
+        came_from = {}  # Keeps track of how each node was reached
+        visited = set()  # Set of visited nodes
+        visited.add(current_node)
+
+        while queue:
+            node, parent = queue.popleft()  # Dequeue the first item
+
+            # Track how we reached this node
+            if parent is not None:
+                came_from[node] = parent
+
+            # Check if the goal node is reached
+            if node == goal_node:
+                # Reconstruct the path
+                while node in came_from:
+                    prev = came_from[node]
+                    route = next((r for r, n in map.get_neighbours(prev) if n == node), None)
+                    chosen_path.append((route, node))
+                    node = prev
+                chosen_path.reverse()
+                vehicle.path = chosen_path
+                return chosen_path
+
+            # Explore neighbors
+            for route, neighbor in map.get_neighbours(node):
+                if neighbor not in visited and vehicle.can_pass(route):  # Ensure neighbor is traversable
+                    visited.add(neighbor)
+                    queue.append((neighbor, node))  # Enqueue neighbor and its parent
+        print("Path does not exist!")
         return None
 
     def unicost(self, map: Map, vehicle, current_node, goal_node):
-        # open_list é uma lista de tuplas (route, node) que foram visitados, mas cujos vizinhos não foram inspecionados
+        # open_list é uma lista de tuplas (rota, nó) que foram visitados, mas cujos vizinhos não foram inspecionados
         open_list = [(None, current_node)]
         closed_list = set()
 
-        # distance contém as distâncias atuais de start_node para todos os outros nós
+        # distance contém as distâncias atuais do nó inicial para todos os outros nós
         distance = {current_node: 0}
 
         # parents contém um mapa de adjacência de todos os nós
         parents = {current_node: current_node}
+
+        # routes_to_node armazena a rota usada para chegar a cada nó
+        routes_to_node = {current_node: None}
 
         while len(open_list) > 0:
             n = None
@@ -141,19 +197,18 @@ class Algorithms:
 
             # Encontrar um nó com o valor mais baixo de f() - função de avaliação (usando a distância)
             for route, node in open_list:
-                if n is None or distance[node] + self.get_heuristic(map, node, vehicle.goal_node) < distance[
-                    n] + self.get_heuristic(map, n, vehicle.goal_node):
+                if n is None or distance[node] < distance[n]:
                     n = node
                     route_to_n = route
 
             if n is None:
-                print('Path does not exist!')
                 return
 
-            # Se o nó atual for o goal_node, começamos a reconstruir o caminho do mesmo até ao start_node
+            # Se o nó atual for o goal_node, começamos a reconstruir o caminho do mesmo até ao nó inicial
             if n == goal_node:
                 while parents[n] != n:
-                    vehicle.path.append((route_to_n, n))  # Adiciona rota e nó ao caminho
+                    route_to_n = routes_to_node[n]  # Obtemos a rota para o nó atual
+                    vehicle.path.append((route_to_n, n))  # Adiciona a rota e o nó ao caminho
                     n = parents[n]
                 vehicle.path.reverse()
                 return
@@ -162,25 +217,28 @@ class Algorithms:
             for (route, node) in map.get_neighbours(n):
                 if not vehicle.can_pass(route):
                     continue
-                # Se o nó não estiver em open_list nem em closed_list, adiciona-o
+                # Se o nó não estiver na open_list nem na closed_list, adiciona-o
                 if node not in [n for _, n in open_list] and node not in closed_list:
                     open_list.append((route, node))
                     parents[node] = n
-                    distance[node] = distance[n] + route.distance
+                    routes_to_node[node] = route  # Armazena a rota para o nó
+                    distance[node] = distance[n] + vehicle.travel_time(route)
                 else:
-                    if distance[node] > distance[n] + route.distance:
-                        distance[node] = distance[n] + route.distance
+                    # Se encontrarmos um caminho mais curto para o nó
+                    if distance[node] > distance[n] + vehicle.travel_time(route):
+                        distance[node] = distance[n] + vehicle.travel_time(route)
                         parents[node] = n
+                        routes_to_node[node] = route  # Atualiza a rota para o nó
 
+                        # Se o nó estiver na closed_list, move-o de volta para a open_list
                         if node in closed_list:
                             closed_list.remove(node)
                             open_list.append((route, node))
 
-            # Remove n de open_list e adiciona-o a closed_list porque todos os seus vizinhos foram inspecionados
+            # Remove o nó n da open_list e adiciona-o à closed_list porque todos os seus vizinhos foram inspecionados
             open_list = [(route, node) for route, node in open_list if node != n]
             closed_list.add(n)
 
-        print('Path does not exist!')
 
     def get_heuristic(self, map: Map, node1, node2):
         return self.estimated_distance(map.nodes[node1].coordinates,map.nodes[node2].coordinates)
@@ -255,7 +313,7 @@ class Algorithms:
                     continue
 
                 # Calculate tentative g_score
-                tentative_g_score = g_score[current] + route.distance
+                tentative_g_score = g_score[current] + vehicle.travel_time(route)
 
                 if neighbor not in g_score or tentative_g_score < g_score[neighbor]:
                     came_from[neighbor] = current

@@ -30,5 +30,18 @@ class Route:
         self.climate = 3
 
     def __str__(self):
-        return self.locale
+        if self.climate == 3:
+            return "Blocked"
+        else:
+            match self.terrain:
+                case 0: terrain = "Terrain: SEA "
+                case 1: terrain = "Terrain: PLAINS "
+                case 2: terrain = "Terrain: MOUNTAINS "
+                case _: terrain = ""
+            match self.climate:
+                case 0: climate = "Climate: CLEAR"
+                case 1: climate = "Climate: STORM"
+                case 2: climate = "Climate: ASH CLOUD"
+                case _: climate = ""
+            return terrain + climate
     

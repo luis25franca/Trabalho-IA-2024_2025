@@ -12,5 +12,23 @@ class CriticalZone(Node):
     def get_critical_window(self):
         return self.critical_window
 
+    def save(self):
+        self.visited = True
+        if self.critical_window <= 0:
+            return False
+        return True
+
     def __str__(self):
-        return "Critical Zone " + self.locale
+        out = "Critical Zone " + self.id + ": " + self.locale
+        if self.visited:
+            out += " Visited"
+        elif self.critical_window >= 0:
+            out+= " Critical Windows = " + str(self.critical_window)
+        else : out += " Node Blocked"
+        return out
+
+
+    def is_blocked(self):
+        if self.critical_window <= 0 and not self.visited:
+            return True
+        return False

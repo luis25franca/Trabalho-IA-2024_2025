@@ -1,6 +1,5 @@
 from networkx.classes import neighbors
 
-import map
 from map import Map
 from fleet import Fleet
 import math
@@ -30,31 +29,18 @@ class State:
 
     def update_state(self):
         self.time += 1
-        self.map.decrement_critical_window()  # Decrement all critical zones by 1
+        blocked_nodes = self.map.decrement_critical_window()  # Decrement all critical zones by 1
+
         for vehicle in self.fleet.getActiveFleet():
             if vehicle.supplies > 0:
                 vehicle.supplies -= 1
             if vehicle.in_transit <= 0:  # Vehicle arrives at a node and needs to make a decision
-                vehicle.arrive()
-                if isinstance(self.map.get_node(vehicle.node), RefillingStation):
-                    vehicle.refill()
-                if vehicle.node == vehicle.goal_node:  # Vehicle reaches its goal
-                    vehicle.stack.clear()
-                    if isinstance(self.map.get_node(vehicle.node), CriticalZone):
-                        vehicle.supplies -= 5
-                    self.new_goal(vehicle, vehicle.node)
-                    vehicle.stack.append(vehicle.node)
-                    vehicle.flag = True
-                result = self.make_decision(vehicle, vehicle.node, vehicle.goal_node)
-                if not result:
-                    vehicle.active = False
-                    print(f"Vehicle {vehicle.id} is stuck")
-                else:
-                    (route, next_node) = result
-                    vehicle.travel_to(next_node, vehicle.travel_time(route))
+                self.arrive_at(vehicle, blocked_nodes)
             else:
                 vehicle.in_transit -= 1
                 vehicle.fuel -= vehicle.autonomy
+        if blocked_nodes:
+            self.graph.remove_edges(blocked_nodes)
 
     def make_decision(self, vehicle, current_node, goal_node):
         flag = vehicle.flag
@@ -91,6 +77,7 @@ class State:
                 vehicle.flag = False
             if vehicle.path:
                 choice = vehicle.path.pop(0)
+                print(choice[0])
         elif self.algorithm == "Dijkstra":
             if flag:
                 self.algorithms.dijkstra(self.map, vehicle, current_node, goal_node)
@@ -132,6 +119,31 @@ class State:
        next_x, next_y = next_position
        return math.sqrt((next_x - current_x) ** 2 + (next_y - current_y) ** 2)
 
+    def arrive_at(self, vehicle, blocked_nodes):
+        vehicle.arrive()
+        if isinstance(self.map.get_node(vehicle.node), RefillingStation):
+            vehicle.refill()
+        if vehicle.node == vehicle.goal_node or self.map.nodes[vehicle.goal_node].is_blocked():  # Vehicle reaches its goal or goal is blocked
+            self.goal(vehicle, blocked_nodes)
+        result = self.make_decision(vehicle, vehicle.node, vehicle.goal_node)
+        if not result:
+            vehicle.active = False
+            print(f"Vehicle {vehicle.id} is stuck")
+        else:
+            (route, next_node) = result
+            vehicle.travel_to(next_node, vehicle.travel_time(route))
+
+    def goal(self, vehicle, blocked_nodes):
+        vehicle.stack.clear()
+        goal = self.map.get_node(vehicle.node)
+        if isinstance(goal, CriticalZone):
+            vehicle.supplies -= 5
+            if not goal.save():
+                self.map.unblock_node(vehicle.node)
+                blocked_nodes.remove(vehicle.node)
+        self.new_goal(vehicle, vehicle.node)
+        vehicle.stack.append(vehicle.node)
+        vehicle.flag = True
 
     def get_vehicle_states(self):
         #self.fleet.drawFleet()
@@ -173,22 +185,11 @@ class State:
             self.graph.draw()
 
     def initialize_graph(self):
-        for node_id, node in self.map.nodes.items():
-            # Ensure that `node` has a `locale` attribute (it should be a Node object)
-            if hasattr(node, 'locale'):
-                self.graph.add_heuristic(node.locale, 0)
-            else:
-                print(f"Node {node_id} ({node}) is missing the 'locale' attribute.")
-
         for node1_id, routes in self.map.routes.items():
             for route, node2_id in routes:
                 node1 = self.map.get_node(node1_id)
                 node2 = self.map.get_node(node2_id)
                 if hasattr(node1, 'locale') and hasattr(node2, 'locale'):
-                    self.graph.add_edge(node1.locale, node2.locale, route.distance)
+                    self.graph.add_edge(node1_id, node1.locale, node2_id, node2.locale, route.distance)
                 else:
                     print(f"One of the nodes ({node1_id}, {node2_id}) lacks a 'locale' attribute.")
-
-
-
-
