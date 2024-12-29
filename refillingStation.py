@@ -6,3 +6,6 @@ class RefillingStation(Node):
 
     def __str__(self):
         return f"Refilling Station: {self.id} : {self.locale}"
+
+    def is_blocked(self):
+        return False

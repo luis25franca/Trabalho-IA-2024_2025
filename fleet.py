@@ -9,15 +9,14 @@ class Fleet:
 
     def createFleet(self, initial_node):
         #id, autonomy, capacity, max_fuel, fuel, velocity, supplies, node
-        truck1 = Truck( "0", 1,50,  50, 50, 2, 30, initial_node)
-        truck2 = Truck( "1", 1,50,  50, 50, 2, 30, initial_node)
-        heli1 = Helicopter( "2", 3,50, 50, 50, 4, 30, initial_node)
-        heli2 = Helicopter( "3", 3,50, 50, 50, 4, 30, initial_node)
-        self.fleet[truck1.id] = truck1
-        self.fleet[truck2.id] = truck2
+        heli1 = Helicopter( "1", 3,50, 50, 50, 4, 30, initial_node)
+        heli2 = Helicopter( "2", 3,50, 50, 50, 4, 30, initial_node)
+        truck1 = Truck( "3", 1,50,  50, 50, 2, 30, initial_node)
+        truck2 = Truck( "4", 1,50,  50, 50, 2, 30, initial_node)
         self.fleet[heli1.id] = heli1
         self.fleet[heli2.id] = heli2
-
+        self.fleet[truck1.id] = truck1
+        self.fleet[truck2.id] = truck2
     
 
     def drawFleet(self):

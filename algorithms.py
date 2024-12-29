@@ -77,68 +77,31 @@ class Algorithms:
         current_node = vehicle.get_node()
         goal_node = vehicle.get_goal_node()
         vehicle.stack.clear()
-        i=1
-
+        visited = set()
         stack = [(current_node, [])]
-
-        while stack:
-            node, path = stack.pop()
-            if node == goal_node:
-                vehicle.path = chosen_path
-                return path
-
-            if node not in vehicle.stack:
-
-                vehicle.stack.append(node)
-
-                neighbours = map.get_neighbours(node)
-                for neighbour in neighbours:
-                    #print(f"{vehicle.can_pass(neighbour[0])} + {neighbour[1]}")
-                    i=1
-                    if neighbour[1] not in vehicle.stack and vehicle.can_pass(neighbour[0]):
-                        i=0
-                        chosen_path.append(neighbour)
-                        stack.append((neighbour[1], path + [neighbour[1]]))
-                        break
-                if i==1:
-                    n = chosen_path[len(chosen_path)-2]
-                    chosen_path.pop()
-                    stack.append((n[1],path))
-        return None
-
-    def dfs2(self, map: Map, vehicle, chosen_path):
-        current_node = vehicle.get_node()
-        goal_node = vehicle.get_goal_node()
-
-        stack = [(current_node, [])]  # Stack holds (node, path)
-
         while stack:
             node, path = stack.pop()
 
             if node == goal_node:
-                vehicle.path = chosen_path
+                vehicle.path = path
                 return path
 
-            if node not in vehicle.stack:  # Ensure no cycles
+            if node not in visited:
+                visited.add(node)
                 vehicle.stack.append(node)
 
-                # Retrieve neighbors of the current node
                 neighbors = map.get_neighbours(node)
+                has_unvisited = False
 
-                dead_end = True  # Assume no progress is possible
-                for neighbor in neighbors:
-                    neighbor_node = neighbor[1]  # Extract the neighboring node
-                    if neighbor_node not in vehicle.stack and vehicle.can_pass(neighbor[0]):  # Check if it's unvisited
-                        dead_end = False
+                for route, neighbor in neighbors:
+                    if neighbor not in visited and vehicle.can_pass(route):
                         chosen_path.append(neighbor)
-                        stack.append((neighbor_node, path + [neighbor_node]))
+                        stack.append((neighbor, path + [(route, neighbor)]))
+                        has_unvisited = True
 
-                if dead_end:
-                    # Backtrack: Remove the current node from the stack
-                    vehicle.stack.pop()
-
+                if not has_unvisited and path:
+                    chosen_path.pop()
         return None
-    # No path found
 
     def bfs(self, map: Map, vehicle, chosen_path):
         current_node = vehicle.get_node()

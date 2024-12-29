@@ -32,6 +32,10 @@ class State:
         blocked_nodes = self.map.decrement_critical_window()  # Decrement all critical zones by 1
 
         for vehicle in self.fleet.getActiveFleet():
+            if vehicle.fuel < vehicle.autonomy:
+                vehicle.fuel = 0
+                vehicle.active = False
+                continue
             if vehicle.supplies > 0:
                 vehicle.supplies -= 1
             if vehicle.in_transit <= 0:  # Vehicle arrives at a node and needs to make a decision
@@ -77,7 +81,6 @@ class State:
                 vehicle.flag = False
             if vehicle.path:
                 choice = vehicle.path.pop(0)
-                print(choice[0])
         elif self.algorithm == "Dijkstra":
             if flag:
                 self.algorithms.dijkstra(self.map, vehicle, current_node, goal_node)
@@ -100,14 +103,14 @@ class State:
        nodes = self.map.nodes
 
        for zone in self.map.refillZones: # calculo para encontrar estimativa de refill zone mais perto
-           if refill_node == None:
+           if refill_node is None:
                refill_node = zone
            else:
                if self.estimated_distance(nodes[current_node].coordinates,zone.coordinates) < self.estimated_distance(nodes[current_node].coordinates, zone.coordinates):
                    refill_node = zone
 
        re_dist = self.estimated_distance(self.map.priorityZones[0].coordinates, refill_node.coordinates)
-       if ((re_dist + self.estimated_distance( nodes[current_node].coordinates, self.map.priorityZones[0].coordinates)) * 1.5 > vehicle.fuel_distance()) or vehicle.supplies < 10: # verificação se gasolina é suficiente para chegar ao proximo goal e ir para refill zone a seguir
+       if ((re_dist + self.estimated_distance( nodes[current_node].coordinates, self.map.priorityZones[0].coordinates)) * 2 > vehicle.fuel_distance()) or vehicle.supplies < 10: # verificação se gasolina é suficiente para chegar ao proximo goal e ir para refill zone a seguir
            vehicle.goal_node = refill_node.id
        else:
            goal_node = self.map.priorityZones[0]
@@ -140,7 +143,8 @@ class State:
             vehicle.supplies -= 5
             if not goal.save():
                 self.map.unblock_node(vehicle.node)
-                blocked_nodes.remove(vehicle.node)
+                if vehicle.node in blocked_nodes:
+                    blocked_nodes.remove(vehicle.node)
         self.new_goal(vehicle, vehicle.node)
         vehicle.stack.append(vehicle.node)
         vehicle.flag = True
