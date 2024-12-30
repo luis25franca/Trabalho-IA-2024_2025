@@ -81,13 +81,6 @@ class State:
                 vehicle.flag = False
             if vehicle.path:
                 choice = vehicle.path.pop(0)
-        elif self.algorithm == "Dijkstra":
-            if flag:
-                self.algorithms.dijkstra(self.map, vehicle, current_node, goal_node)
-                vehicle.flag = False
-            if vehicle.path:
-                choice = vehicle.path.pop(0)
-
         if choice is None:
             return None  # Explicitly return None when no choice can be made
 
@@ -110,12 +103,14 @@ class State:
                    refill_node = zone
 
        re_dist = self.estimated_distance(self.map.priorityZones[0].coordinates, refill_node.coordinates)
-       if ((re_dist + self.estimated_distance( nodes[current_node].coordinates, self.map.priorityZones[0].coordinates)) * 2 > vehicle.fuel_distance()) or vehicle.supplies < 10: # verificação se gasolina é suficiente para chegar ao proximo goal e ir para refill zone a seguir
-           vehicle.goal_node = refill_node.id
-       else:
-           goal_node = self.map.priorityZones[0]
-           vehicle.goal_node = goal_node.id
-           del self.map.priorityZones[0]
+       if ((re_dist + self.estimated_distance( nodes[current_node].coordinates, self.map.priorityZones[0].coordinates)) * 2 > vehicle.fuel_distance()) or vehicle.supplies < 10 : # verificação se gasolina é suficiente para chegar ao proximo goal e ir para refill zone a seguir
+           if not isinstance(self.map.get_node(vehicle.node), RefillingStation):
+            vehicle.goal_node = refill_node.id
+            return
+
+       goal_node = self.map.priorityZones[0]
+       vehicle.goal_node = goal_node.id
+       del self.map.priorityZones[0]
 
     def estimated_distance(self, current_position, next_position):
        current_x, current_y = current_position
@@ -168,8 +163,6 @@ class State:
             self.algorithm = "Uniform_Cost"
         elif option == 7:
             self.algorithm = "A*"
-        elif option == 8:
-            self.algorithm = "Dijkstra"
         self.fleet.raiseFlag()
         return True
 

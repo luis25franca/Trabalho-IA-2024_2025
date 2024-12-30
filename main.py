@@ -72,9 +72,8 @@ def choose_algorithm(s) :
         print("\t\t5-BFS")
         print("\t\t6-Custo Uniforme")
         print("\t\t7-A*")
-        print("\t\t8-Dijkstra")
         option = input("Introduza a sua opcão -> ")
-        if option.isdigit() and 1 <= int(option) <= 9:
+        if option.isdigit() and 1 <= int(option) <= 7:
             s.choose_algorithm(int(option))
             break
         else:
