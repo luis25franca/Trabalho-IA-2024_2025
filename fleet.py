@@ -1,11 +1,9 @@
-import node
 from helicopter import Helicopter
 from truck import Truck
 
 class Fleet:
     def __init__(self):
         self.fleet = {}
-
 
     def createFleet(self, initial_node):
         #id, autonomy, capacity, max_fuel, fuel, velocity, supplies, node

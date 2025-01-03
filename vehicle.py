@@ -19,8 +19,6 @@ class Vehicle(ABC):
         self.active = True
         self.flag = True
 
-
-
     def set_autonomy(self, autonomy: float):
         self.autonomy = autonomy
 
@@ -80,13 +78,11 @@ class Vehicle(ABC):
         self.next_node = None
         self.stack.append(self.node)
 
-    
     def already_visited(self, node):
         if node in self.stack:
             return True
         else:
             return False
-
 
     def refill(self):
         self.fuel = self.max_fuel

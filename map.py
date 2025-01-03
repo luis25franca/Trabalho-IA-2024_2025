@@ -1,8 +1,6 @@
-from climate import Climate
 from route import Route
 from criticalZone import CriticalZone
 from refillingStation import RefillingStation
-from queue import PriorityQueue
 
 class Map:
     def __init__(self):
@@ -139,7 +137,7 @@ class Map:
     def decrement_critical_window(self):
         list = []
         for key, value in self.nodes.items():
-            if isinstance(value, CriticalZone): #Não sei se dá para colocar o if de baixo aqui em cima já que pode ser uma refilling station
+            if isinstance(value, CriticalZone):
                 if not value.visited:
                     value.critical_window -= 1
                     if value.critical_window == 0:

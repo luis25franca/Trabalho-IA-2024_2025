@@ -1,4 +1,3 @@
-
 import networkx as nx
 from node import Node
 import matplotlib.pyplot as plt
@@ -6,7 +5,7 @@ import matplotlib.image as mpimg
 
 class Graph:
     def __init__(self):
-        self.nodes = [] # Uma lista de objetos do tipo Node
+        self.nodes = [] #Uma lista de objetos do tipo Node
         self.graph = {}
 
     def __str__(self):
@@ -43,7 +42,6 @@ class Graph:
         self.graph[node1_id].append((node2_id, weight))
         self.graph[node2_id].append((node1_id, weight))
 
-
     def remove_edge(self, node1_id, node2_id):
         if node1_id in self.graph:
             self.graph[node1_id] = [(neighbor, dist) for neighbor, dist in self.graph[node1_id] if neighbor != node2_id]
@@ -54,14 +52,10 @@ class Graph:
                 self.remove_edge(node, node2)
                 self.remove_edge(node2, node)
 
-
-
     def draw(self, background_image_path="Pompeia.png"):
         graph = nx.Graph()
 
-
         for node in self.nodes:
-            #graph.add_node(f"{node.get_name()} : {node.id}")
             graph.add_node(node.get_name())
             for adjacent, distance in self.graph[node.id]:
                 graph.add_edge(node.get_name(), self.get_node_by_name(adjacent).get_name(), weight=distance)
@@ -81,10 +75,8 @@ class Graph:
             "Cava de Tirreni\nL": (16, 9)
         }
 
-        # Set up the plot
         fig, ax = plt.subplots(figsize=(10, 8))
 
-        # Add the background image if provided
         if background_image_path:
             img = mpimg.imread(background_image_path)
             ax.imshow(img, extent=[0, 21, 0, 10], aspect='auto')
@@ -94,8 +86,3 @@ class Graph:
         nx.draw_networkx_edge_labels(graph, pos, edge_labels=labels)
 
         plt.show()
-
-#para adicionar depois se necessario:
-#get_arc_cost
-#calculate_cost
-#get_neighbours

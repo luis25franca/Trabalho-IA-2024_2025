@@ -1,16 +1,10 @@
-from networkx.classes import neighbors
-
 from map import Map
 from fleet import Fleet
 import math
-from queue import Queue
 from criticalZone import CriticalZone
 from refillingStation import RefillingStation
-from truck import Truck
-from vehicle import Vehicle
 from algorithms import Algorithms
 from graph import Graph
-import heapq
 
 class State:
     def __init__(self):
@@ -21,7 +15,6 @@ class State:
         self.algorithms = Algorithms()
         self.graph = Graph()
 
-
     def create_state(self):
         self.map.create_map()
         self.fleet.createFleet("H")
@@ -29,7 +22,7 @@ class State:
 
     def update_state(self):
         self.time += 1
-        blocked_nodes = self.map.decrement_critical_window()  # Decrement all critical zones by 1
+        blocked_nodes = self.map.decrement_critical_window()
 
         for vehicle in self.fleet.getActiveFleet():
             if vehicle.fuel < vehicle.autonomy:
@@ -38,7 +31,7 @@ class State:
                 continue
             if vehicle.supplies > 0:
                 vehicle.supplies -= 1
-            if vehicle.in_transit <= 0:  # Vehicle arrives at a node and needs to make a decision
+            if vehicle.in_transit <= 0:
                 self.arrive_at(vehicle, blocked_nodes)
             else:
                 vehicle.in_transit -= 1
@@ -82,7 +75,7 @@ class State:
             if vehicle.path:
                 choice = vehicle.path.pop(0)
         if choice is None:
-            return None  # Explicitly return None when no choice can be made
+            return None
 
         return choice
 
@@ -95,7 +88,7 @@ class State:
        refill_node = None
        nodes = self.map.nodes
 
-       for zone in self.map.refillZones: # calculo para encontrar estimativa de refill zone mais perto
+       for zone in self.map.refillZones: #Cálculo para encontrar estimativa de refill zone mais perto
            if refill_node is None:
                refill_node = zone
            else:
@@ -103,7 +96,7 @@ class State:
                    refill_node = zone
 
        re_dist = self.estimated_distance(self.map.priorityZones[0].coordinates, refill_node.coordinates)
-       if ((re_dist + self.estimated_distance( nodes[current_node].coordinates, self.map.priorityZones[0].coordinates)) * 2 > vehicle.fuel_distance()) or vehicle.supplies < 10 : # verificação se gasolina é suficiente para chegar ao proximo goal e ir para refill zone a seguir
+       if ((re_dist + self.estimated_distance( nodes[current_node].coordinates, self.map.priorityZones[0].coordinates)) * 2 > vehicle.fuel_distance()) or vehicle.supplies < 10 : #Verificação se gasolina é suficiente para chegar ao proximo goal e ir para refill zone a seguir
            if not isinstance(self.map.get_node(vehicle.node), RefillingStation):
             vehicle.goal_node = refill_node.id
             return
@@ -121,7 +114,7 @@ class State:
         vehicle.arrive()
         if isinstance(self.map.get_node(vehicle.node), RefillingStation):
             vehicle.refill()
-        if vehicle.node == vehicle.goal_node or self.map.nodes[vehicle.goal_node].is_blocked():  # Vehicle reaches its goal or goal is blocked
+        if vehicle.node == vehicle.goal_node or self.map.nodes[vehicle.goal_node].is_blocked():
             self.goal(vehicle, blocked_nodes)
         result = self.make_decision(vehicle, vehicle.node, vehicle.goal_node)
         if not result:
@@ -145,7 +138,6 @@ class State:
         vehicle.flag = True
 
     def get_vehicle_states(self):
-        #self.fleet.drawFleet()
         return str(self.fleet)
 
     def choose_algorithm(self,option : int):

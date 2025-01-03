@@ -1,11 +1,8 @@
-
-
 class Node:
     def __init__(self, locale : str, id : str, coordinates : tuple[int, int]):
         self.id = id
         self.locale = locale
         self.coordinates = coordinates
-
 
     def __repr__(self):
         return "node " + self.locale
